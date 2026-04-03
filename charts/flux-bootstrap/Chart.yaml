@@ -1,0 +1,5 @@
+apiVersion: v2
+name: flux-bootstrap
+version: 0.1.0
+description: Connects Flux to this repo with a per-cluster path
+type: application

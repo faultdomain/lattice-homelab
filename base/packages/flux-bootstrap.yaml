@@ -1,0 +1,17 @@
+apiVersion: lattice.dev/v1alpha1
+kind: LatticePackage
+metadata:
+  name: flux-bootstrap
+  namespace: lattice-system
+spec:
+  helm:
+    repo: oci://ghcr.io/evan-hines-js/charts
+    chart: flux-bootstrap
+    version: "0.1.0"
+    namespace: flux-system
+    values:
+      repoUrl: https://github.com/evan-hines-js/homelab-lattice
+      branch: main
+      clusterName: ${cluster.name}
+  dependsOn:
+    - flux

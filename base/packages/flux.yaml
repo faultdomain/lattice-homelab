@@ -1,0 +1,15 @@
+apiVersion: lattice.dev/v1alpha1
+kind: LatticePackage
+metadata:
+  name: flux
+  namespace: lattice-system
+spec:
+  helm:
+    repo: https://fluxcd-community.github.io/helm-charts
+    chart: flux2
+    version: "2.14.1"
+    namespace: flux-system
+    createNamespace: true
+    values:
+      cli:
+        enabled: false

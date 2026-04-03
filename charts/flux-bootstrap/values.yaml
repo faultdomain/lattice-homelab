@@ -1,0 +1,4 @@
+repoUrl: https://github.com/evan-hines-js/homelab-lattice
+branch: main
+clusterName: ""
+interval: 10m
