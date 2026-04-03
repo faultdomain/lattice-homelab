@@ -1,5 +1,8 @@
 # Edge cluster - HAProxy firewall/DMZ layer (Parent)
-# Uses the same Proxmox config as E2E fixtures
+#
+# Install with: lattice install -f clusters/edge/cluster.yaml
+# This file includes the LatticeCluster + LatticePackages for Flux.
+# After install, Flux self-bootstraps from this repo — no manual steps.
 apiVersion: lattice.dev/v1alpha1
 kind: LatticeCluster
 metadata:
@@ -47,19 +50,53 @@ spec:
     controlPlane:
       replicas: 1
       instanceType:
-        cores: 4
-        memoryGib: 8
+        cores: 8
+        memoryGib: 16
         diskGib: 50
     workerPools:
       default:
         replicas: 2
         instanceType:
-          cores: 4
-          memoryGib: 16
-          diskGib: 50
+          cores: 8
+          memoryGib: 32
+          diskGib: 100
   services: true
   parentConfig:
     grpcPort: 50051
     bootstrapPort: 8443
     service:
       type: LoadBalancer
+---
+apiVersion: lattice.dev/v1alpha1
+kind: LatticePackage
+metadata:
+  name: flux
+  namespace: lattice-system
+spec:
+  helm:
+    repo: https://fluxcd-community.github.io/helm-charts
+    chart: flux2
+    version: "2.14.1"
+    namespace: flux-system
+    createNamespace: true
+    values:
+      cli:
+        enabled: false
+---
+apiVersion: lattice.dev/v1alpha1
+kind: LatticePackage
+metadata:
+  name: flux-bootstrap
+  namespace: lattice-system
+spec:
+  helm:
+    repo: oci://ghcr.io/evan-hines-js/charts
+    chart: flux-bootstrap
+    version: "0.1.0"
+    namespace: flux-system
+    values:
+      repoUrl: https://github.com/evan-hines-js/lattice-homelab
+      branch: main
+      clusterName: ${cluster.name}
+  dependsOn:
+    - flux

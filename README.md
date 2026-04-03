@@ -30,17 +30,17 @@ layout, and IP allocation.
 ## Setup
 
 ```bash
-# Bootstrap the edge cluster from its LatticeCluster definition
-lattice install -f clusters/edge/cluster.yaml
-
 # Publish the flux-bootstrap chart (one time)
 helm package charts/flux-bootstrap
 helm push flux-bootstrap-0.1.0.tgz oci://ghcr.io/evan-hines-js/charts
 
-# Apply the Flux LatticePackages and edge manifests.
-# After this, Flux manages itself and all cluster state from git.
-kubectl apply -k clusters/edge/
+# Bootstrap the edge cluster — installs Lattice + Flux + flux-bootstrap
+lattice install -f clusters/edge/cluster.yaml
 ```
+
+That's it. The config file contains the LatticeCluster + LatticePackages.
+After install, the package controller installs Flux, flux-bootstrap connects
+Flux to this repo at `clusters/edge/`, and everything is self-managing.
 
 That's it. Everything after is git-driven:
 - Edge Flux reads `clusters/edge/` → self-manages edge + provisions backend
