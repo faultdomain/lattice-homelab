@@ -21,52 +21,53 @@ Edge Cluster (parent)                Backend Cluster (child)
 Routes are discovered automatically via heartbeats. HAProxy routes by
 Host header to the backend's Istio ingress gateway.
 
+## Prerequisites
+
+See [examples/homelab](https://github.com/evan-hines-js/lattice/tree/main/examples/homelab)
+in the Lattice repo for Proxmox setup, InfraProvider configuration, network
+layout, and IP allocation.
+
 ## Setup
 
 ```bash
-# Bootstrap the edge cluster with Lattice
-lattice install -f install-values.yaml
+# Bootstrap the edge cluster from its LatticeCluster definition
+lattice install -f clusters/edge/cluster.yaml
 
-# Flux + flux-bootstrap LatticePackages are distributed to every cluster.
-# flux-bootstrap uses ${cluster.name} to point each cluster's Flux at
-# its own directory in this repo. No manual per-cluster bootstrap needed.
-#
-# One-time: apply the edge cluster's initial Flux bootstrap
-# (after this, Flux manages itself from git)
+# Publish the flux-bootstrap chart (one time)
+helm package charts/flux-bootstrap
+helm push flux-bootstrap-0.1.0.tgz oci://ghcr.io/evan-hines-js/charts
+
+# Apply the Flux LatticePackages and edge manifests.
+# After this, Flux manages itself and all cluster state from git.
 kubectl apply -k clusters/edge/
 ```
 
-After that, everything is git-driven:
-- Edge Flux reads `clusters/edge/` → provisions backend via LatticeCluster
-- Lattice distributes Flux + flux-bootstrap to backend
+That's it. Everything after is git-driven:
+- Edge Flux reads `clusters/edge/` → self-manages edge + provisions backend
+- Lattice distributes Flux + flux-bootstrap LatticePackages to backend
 - Backend Flux reads `clusters/backend/` → deploys media services
+
+No manual per-cluster bootstrap needed — `flux-bootstrap` LatticePackage
+uses `${cluster.name}` to point each cluster's Flux at its own directory.
 
 ## Structure
 
 ```
 charts/
-└── flux-bootstrap/       Helm chart: GitRepository + Kustomization per cluster
+└── flux-bootstrap/          Helm chart: GitRepository + Kustomization per cluster
 
 base/
 └── packages/
-    ├── flux.yaml          LatticePackage: Flux
-    └── flux-bootstrap.yaml LatticePackage: per-cluster Flux → git binding
+    ├── flux.yaml            LatticePackage: Flux on every cluster
+    └── flux-bootstrap.yaml  LatticePackage: per-cluster Flux → git binding
 
 clusters/
-├── edge/                  Edge cluster (parent)
-│   ├── backend-cluster.yaml  LatticeCluster: provisions backend
-│   └── edge-services/        HAProxy + route-adapter
-└── backend/               Backend cluster (child)
-    └── media/                Jellyfin, Sonarr, NZBGet
-```
-
-## Publishing the bootstrap chart
-
-The `flux-bootstrap` chart must be published to an OCI registry:
-
-```bash
-helm package charts/flux-bootstrap
-helm push flux-bootstrap-0.1.0.tgz oci://ghcr.io/evan-hines-js/charts
+├── edge/                    Edge cluster (parent)
+│   ├── cluster.yaml            LatticeCluster definition (used by lattice install)
+│   ├── backend-cluster.yaml    LatticeCluster: provisions backend
+│   └── edge-services/          HAProxy + route-adapter
+└── backend/                 Backend cluster (child)
+    └── media/                  Jellyfin, Sonarr, NZBGet
 ```
 
 ## Adding a service
