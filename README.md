@@ -1,4 +1,4 @@
-# Homelab Lattice
+# Lattice Homelab
 
 GitOps-managed homelab powered by [Lattice](https://github.com/evan-hines-js/lattice),
 a Kubernetes operator for multi-cluster lifecycle management. Lattice handles
