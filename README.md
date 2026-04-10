@@ -36,13 +36,23 @@ helm push flux-bootstrap-0.1.0.tgz oci://ghcr.io/evan-hines-js/charts
 
 # Bootstrap the edge cluster — installs Lattice + Flux + flux-bootstrap
 lattice install -f clusters/edge/cluster.yaml
+
+# Seed git credentials so Flux can pull from this (private) repo.
+# The flux-bootstrap LatticePackage injects these into the Flux
+# GitRepository via a $secret directive and ESO.
+# Use a GitHub PAT with repo read access.
+kubectl --kubeconfig <edge-kubeconfig> create secret generic flux-git-credentials \
+  -n lattice-secrets \
+  --from-literal=username=git \
+  --from-literal=password=ghp_YOUR_TOKEN_HERE
+kubectl --kubeconfig <edge-kubeconfig> label secret flux-git-credentials \
+  -n lattice-secrets lattice.dev/secret-source=true
 ```
 
-That's it. The config file contains the LatticeCluster + LatticePackages.
-After install, the package controller installs Flux, flux-bootstrap connects
-Flux to this repo at `clusters/edge/`, and everything is self-managing.
-
-That's it. Everything after is git-driven:
+The package controller installs Flux (no auth needed), then installs
+flux-bootstrap which creates an ExternalSecret for the git credentials.
+Once the secret is seeded, ESO syncs it and Flux connects to this repo.
+Everything after is git-driven:
 - Edge Flux reads `clusters/edge/` → self-manages edge + provisions backend
 - Lattice distributes Flux + flux-bootstrap LatticePackages to backend
 - Backend Flux reads `clusters/backend/` → deploys media services

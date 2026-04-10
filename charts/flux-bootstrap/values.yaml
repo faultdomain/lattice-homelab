@@ -2,3 +2,4 @@ repoUrl: https://github.com/evan-hines-js/lattice-homelab
 branch: main
 clusterName: ""
 interval: 10m
+gitSecret: ""

@@ -1,0 +1,28 @@
+# TrustPolicy for homelab images signed by CI.
+#
+# All homelab images are cosign-signed and mirrored to GHCR. This TrustPolicy
+# tells the operator to verify signatures using the CI public key.
+#
+# The cosign public key is stored as a K8s Secret (created by the workflow
+# or manually from `cosign generate-key-pair`):
+#
+#   kubectl create secret generic homelab-cosign-credentials \
+#     -n lattice-system \
+#     --from-file=cosign.pub=.cosign/cosign.pub
+#
+# Once signed images + TrustPolicy are in place, the system default
+# (resource.signed required) handles everything. No namespace overrides needed.
+apiVersion: lattice.dev/v1alpha1
+kind: TrustPolicy
+metadata:
+  name: homelab-cosign
+  namespace: lattice-system
+spec:
+  verifier: homelab-ci
+  registries:
+    - ghcr.io
+  credentials:
+    id: homelab-cosign-key
+    provider: lattice-local
+    keys:
+      - cosign.pub

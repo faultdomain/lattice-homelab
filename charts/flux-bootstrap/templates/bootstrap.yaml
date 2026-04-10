@@ -8,6 +8,10 @@ spec:
   ref:
     branch: {{ .Values.branch }}
   interval: 5m
+{{- if .Values.gitSecret }}
+  secretRef:
+    name: {{ .Values.gitSecret }}
+{{- end }}
 ---
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization

@@ -96,7 +96,7 @@ spec:
   workload:
     containers:
       main:
-        image: docker.io/linuxserver/nzbget:latest
+        image: ghcr.io/evan-hines-js/nzbget@sha256:407a9c74ba7147544b92a7bbf6b2813d79a787d6e08fa7e434e24f6c13b273b4
         security:
           runAsUser: 0
           readOnlyRootFilesystem: false
@@ -154,7 +154,7 @@ spec:
         direction: inbound
   sidecars:
     wireguard:
-      image: docker.io/linuxserver/wireguard:latest
+      image: ghcr.io/evan-hines-js/wireguard@sha256:02e7d6209caf40fcb090b5af7af5c7e39dfbf7c0a9719130316b1f216e33332d
       command: ["/init"]
       variables:
         PUID: "1000"

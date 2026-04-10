@@ -4,14 +4,25 @@ metadata:
   name: flux-bootstrap
   namespace: lattice-system
 spec:
-  helm:
-    repo: oci://ghcr.io/evan-hines-js/charts
-    chart: flux-bootstrap
+  chart:
+    repository: oci://ghcr.io/evan-hines-js/charts
+    name: flux-bootstrap
     version: "0.1.0"
-    namespace: flux-system
-    values:
-      repoUrl: https://github.com/evan-hines-js/lattice-homelab
-      branch: main
-      clusterName: ${cluster.name}
-  dependsOn:
-    - flux
+  targetNamespace: flux-system
+  resources:
+    git-credentials:
+      type: secret
+      id: flux-git-credentials
+      params:
+        provider: lattice-local
+        keys:
+          - username
+          - password
+  values:
+    repoUrl: https://github.com/evan-hines-js/lattice-homelab
+    branch: main
+    clusterName: ${cluster.name}
+    gitSecret:
+      $secret:
+        username: "${git-credentials.username}"
+        password: "${git-credentials.password}"

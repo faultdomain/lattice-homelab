@@ -31,7 +31,7 @@ spec:
   workload:
     containers:
       main:
-        image: docker.io/jellyfin/jellyfin:latest
+        image: ghcr.io/evan-hines-js/jellyfin@sha256:17285f9cce63b3519ccad82b84497fc22482c20f8b8bbe0580d51fec5deaa6fd
         security:
           runAsUser: 0
           apparmorProfile: Unconfined

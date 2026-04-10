@@ -41,7 +41,7 @@ spec:
   workload:
     containers:
       main:
-        image: docker.io/linuxserver/sonarr:latest
+        image: ghcr.io/evan-hines-js/sonarr@sha256:51571c6318fa6eaac392eb77cd0a0266892fa14a717e68fce6cce3f7cf344267
         security:
           runAsUser: 0
           apparmorProfile: Unconfined

@@ -56,7 +56,7 @@ spec:
   workload:
     containers:
       main:
-        image: haproxy:lts-alpine
+        image: ghcr.io/evan-hines-js/haproxy@sha256:089e299964744b561a9b7f6d9e04f04ec55dd4dc16adf6bb2fe7ce43573c180e
         command: ["/usr/local/sbin/haproxy", "-W", "-f", "/config/haproxy.cfg"]
         volumes:
           /config:
@@ -92,7 +92,7 @@ spec:
           size: 50Mi
   sidecars:
     route-adapter:
-      image: "ghcr.io/evan-hines-js/lattice-route-adapter:latest"
+      image: ghcr.io/evan-hines-js/lattice-route-adapter@sha256:d1532a4a9a5e7e679ac1f236685726fabc4696787f9e15dfd3c499e38801b86e
       command: ["/usr/local/bin/lattice-route-adapter"]
       variables:
         CONFIG_PATH: "/config/haproxy.cfg"
