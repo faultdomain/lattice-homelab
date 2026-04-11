@@ -9,6 +9,7 @@ spec:
     name: flux-bootstrap
     version: "0.1.0"
   targetNamespace: flux-system
+  propagate: true
   resources:
     git-credentials:
       type: secret

@@ -47,6 +47,15 @@ kubectl --kubeconfig <edge-kubeconfig> create secret generic flux-git-credential
   --from-literal=password=ghp_YOUR_TOKEN_HERE
 kubectl --kubeconfig <edge-kubeconfig> label secret flux-git-credentials \
   -n lattice-secrets lattice.dev/secret-source=true
+
+# Seed PiHole credentials so external-dns can manage DNS records.
+# Use the double-SHA256 hash of your PiHole WEBPASSWORD
+# (check: docker exec lattice-pihole cat /etc/pihole/setupVars.conf | grep WEBPASSWORD)
+kubectl --kubeconfig <edge-kubeconfig> create secret generic pihole-credentials \
+  -n lattice-secrets \
+  --from-literal=EXTERNAL_DNS_PIHOLE_PASSWORD='your-pihole-webpassword-hash'
+kubectl --kubeconfig <edge-kubeconfig> label secret pihole-credentials \
+  -n lattice-secrets lattice.dev/secret-source=true
 ```
 
 The package controller installs Flux (no auth needed), then installs

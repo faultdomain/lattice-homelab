@@ -1,0 +1,32 @@
+# PiHole DNS provider for the home.arpa zone.
+#
+# PiHole runs on the homelab server (docker-compose) and serves as the
+# authoritative DNS for home.arpa. External-dns watches Gateway API
+# HTTPRoutes and creates A records in PiHole for advertised services.
+#
+# CoreDNS forwarding is configured automatically by the operator —
+# queries for home.arpa are forwarded to PiHole's DNS port.
+#
+# The PiHole password secret must exist in lattice-secrets:
+#
+#   kubectl create secret generic pihole-credentials \
+#     -n lattice-secrets \
+#     --from-literal=EXTERNAL_DNS_PIHOLE_PASSWORD='<password>' \
+#     -l lattice.dev/secret-source=true
+#
+apiVersion: lattice.dev/v1alpha1
+kind: DNSProvider
+metadata:
+  name: pihole-homelab
+  namespace: lattice-system
+spec:
+  type: pihole
+  zone: home.arpa
+  resolver: "10.0.0.131:5353"
+  credentials:
+    id: pihole-credentials
+    provider: lattice-local
+    keys:
+      - EXTERNAL_DNS_PIHOLE_PASSWORD
+  pihole:
+    url: "http://10.0.0.131:8053"
