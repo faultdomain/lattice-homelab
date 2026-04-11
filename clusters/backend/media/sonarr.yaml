@@ -95,10 +95,5 @@ spec:
         type: service
         direction: outbound
   replicas: 1
-  ingress:
-    routes:
-      public:
-        hosts: [sonarr.home.arpa]
-        externalGateway: false
-        advertise:
-          allowedServices: ["*"]
+  advertise:
+    allowedServices: ["*"]

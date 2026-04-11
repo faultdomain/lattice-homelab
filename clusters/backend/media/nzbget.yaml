@@ -204,10 +204,5 @@ spec:
           cpu: 500m
           memory: 256Mi
   replicas: 1
-  ingress:
-    routes:
-      public:
-        hosts: [nzbget.home.arpa]
-        externalGateway: false
-        advertise:
-          allowedServices: ["*"]
+  advertise:
+    allowedServices: ["*"]

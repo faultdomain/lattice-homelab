@@ -86,10 +86,5 @@ spec:
         type: service
         direction: inbound
   replicas: 1
-  ingress:
-    routes:
-      public:
-        hosts: [jellyfin.home.arpa]
-        externalGateway: false
-        advertise:
-          allowedServices: ["*"]
+  advertise:
+    allowedServices: ["*"]
