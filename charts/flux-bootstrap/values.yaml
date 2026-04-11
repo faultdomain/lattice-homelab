@@ -1,4 +1,4 @@
-repoUrl: https://github.com/evan-hines-js/lattice-homelab
+repoUrl: https://github.com/faultdomain/lattice-homelab
 branch: main
 clusterName: ""
 interval: 10m

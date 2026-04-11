@@ -1,6 +1,6 @@
 # Lattice Homelab
 
-A complete, self-managing homelab running on [Lattice](https://github.com/evan-hines-js/lattice). One command provisions two Kubernetes clusters on Proxmox, deploys a media stack behind a firewall, sets up DNS, mesh networking, and GitOps — then gets out of the way.
+A complete, self-managing homelab running on [Lattice](https://github.com/faultdomain/lattice). One command provisions two Kubernetes clusters on Proxmox, deploys a media stack behind a firewall, sets up DNS, mesh networking, and GitOps — then gets out of the way.
 
 ```
 lattice install -f clusters/edge/cluster.yaml
@@ -30,7 +30,7 @@ Edge Cluster (parent)              Backend Cluster (child)
 
 ## Prerequisites
 
-- Proxmox server with a VM template (see [examples/homelab](https://github.com/evan-hines-js/lattice/tree/main/examples/homelab))
+- Proxmox server with a VM template (see [examples/homelab](https://github.com/faultdomain/lattice/tree/main/examples/homelab))
 - PiHole running (docker-compose in the Lattice repo)
 - A GitHub PAT with repo read access (for Flux)
 
@@ -52,6 +52,16 @@ kubectl --kubeconfig <edge-kubeconfig> create secret generic pihole-credentials 
   -n lattice-secrets \
   --from-literal=EXTERNAL_DNS_PIHOLE_PASSWORD='YOUR_PIHOLE_WEBPASSWORD_HASH'
 kubectl --kubeconfig <edge-kubeconfig> label secret pihole-credentials \
+  -n lattice-secrets lattice.dev/secret-source=true
+
+# 3. Seed VPN credentials for NZBGet's WireGuard sidecar (on the backend cluster)
+kubectl --kubeconfig <backend-kubeconfig> create secret generic vpn-credentials \
+  -n lattice-secrets \
+  --from-literal=private_key='YOUR_WG_PRIVATE_KEY' \
+  --from-literal=public_key='YOUR_WG_SERVER_PUBLIC_KEY' \
+  --from-literal=endpoint='YOUR_VPN_ENDPOINT:51820' \
+  --from-literal=address='YOUR_WG_ADDRESS/32'
+kubectl --kubeconfig <backend-kubeconfig> label secret vpn-credentials \
   -n lattice-secrets lattice.dev/secret-source=true
 ```
 
