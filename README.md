@@ -99,7 +99,7 @@ spec:
         http:
           port: 8080
   advertise:
-    allowedServices: ["*"]
+    allowedServices: ["edge/edge/haproxy-fw"]
 ```
 
 Then add the hostname to HAProxy's ingress in `clusters/edge/edge-services/haproxy-fw.yaml`:
