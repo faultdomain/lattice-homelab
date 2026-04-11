@@ -122,7 +122,6 @@ Add a `LatticeCluster` in the parent's directory and a `clusters/{name}/` direct
 
 ```
 base/                            Shared across all clusters
-├── dns.yaml                       PiHole DNSProvider (home.internal zone)
 ├── trust-policy.yaml              Image signature verification
 └── packages/
     ├── flux.yaml                  Flux on every cluster
@@ -132,6 +131,7 @@ clusters/
 ├── edge/                        Edge cluster (parent)
 │   ├── cluster.yaml               Lattice install target
 │   ├── backend-cluster.yaml       Provisions the backend
+│   ├── dns.yaml                   PiHole DNSProvider (home.internal zone)
 │   └── edge-services/             HAProxy + route-adapter
 └── backend/                     Backend cluster (child)
     └── media/                     Jellyfin, Sonarr, NZBGet
