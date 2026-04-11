@@ -76,6 +76,8 @@ Done. Flux takes over from here:
 
 ## Adding a service
 
+Two YAMLs: the service on the backend, and the hostname on HAProxy.
+
 ```yaml
 # clusters/backend/media/my-app.yaml
 apiVersion: lattice.dev/v1alpha1
@@ -96,14 +98,21 @@ spec:
       ports:
         http:
           port: 8080
-  ingress:
-    routes:
-      public:
-        hosts:
-          - my-app.home.arpa
+  advertise:
+    allowedServices: ["*"]
 ```
 
-Add it to the kustomization, commit, push. Flux deploys it, external-dns creates the DNS record, HAProxy picks up the route. Access it at `https://my-app.home.arpa`.
+Then add the hostname to HAProxy's ingress in `clusters/edge/edge-services/haproxy-fw.yaml`:
+
+```yaml
+  ingress:
+    routes:
+      # ... existing routes ...
+      my-app:
+        hosts: [my-app.home.arpa]
+```
+
+Add both to their kustomizations, commit, push. Flux deploys the service, HAProxy discovers it via route propagation, external-dns creates the PiHole record from the edge HTTPRoute. Access it at `http://my-app.home.arpa`.
 
 ## Adding a cluster
 
