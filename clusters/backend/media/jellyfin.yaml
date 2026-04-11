@@ -87,4 +87,4 @@ spec:
         direction: inbound
   replicas: 1
   advertise:
-    allowedServices: ["edge/edge/haproxy-fw"]
+    allowedServices: ["edge/haproxy-fw"]
