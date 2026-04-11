@@ -1,102 +1,117 @@
 # Lattice Homelab
 
-GitOps-managed homelab powered by [Lattice](https://github.com/evan-hines-js/lattice),
-a Kubernetes operator for multi-cluster lifecycle management. Lattice handles
-cluster provisioning, service mesh, secrets, and security policies — this repo
-defines what runs where.
-
-Two Proxmox clusters: an edge DMZ running HAProxy, and a backend running the
-media stack (Jellyfin, Sonarr, NZBGet + WireGuard VPN). Flux watches this repo
-and reconciles all state automatically.
-
-## Architecture
+A complete, self-managing homelab running on [Lattice](https://github.com/evan-hines-js/lattice). One command provisions two Kubernetes clusters on Proxmox, deploys a media stack behind a firewall, sets up DNS, mesh networking, and GitOps — then gets out of the way.
 
 ```
-Edge Cluster (parent)                Backend Cluster (child)
-├── HAProxy firewall                 ├── Jellyfin
-├── route-adapter sidecar            ├── Sonarr → NZBGet → WireGuard VPN
-└── provisions backend ──────────────└── self-managing after pivot
+lattice install -f clusters/edge/cluster.yaml
 ```
 
-Routes are discovered automatically via heartbeats. HAProxy routes by
-Host header to the backend's Istio ingress gateway.
+That's it. Everything else is git-driven.
+
+## What you get
+
+```
+Internet
+  │
+  ▼
+Edge Cluster (parent)              Backend Cluster (child)
+├── HAProxy firewall ──────────────├── Jellyfin        (jellyfin.home.arpa)
+├── route-adapter (auto-config)    ├── Sonarr           (sonarr.home.arpa)
+├── external-dns → PiHole          ├── NZBGet            (nzbget.home.arpa)
+└── provisions backend cluster     └── self-managing after pivot
+```
+
+- Clusters provision themselves via CAPI on Proxmox
+- The backend cluster becomes fully independent — delete the edge, it keeps running
+- Services get bilateral mesh policies (Cilium L4 + Istio L7)
+- DNS records created automatically in PiHole via external-dns
+- HAProxy routes by hostname, config updated live from route discovery
+- Flux watches this repo — commit a YAML, it deploys in minutes
 
 ## Prerequisites
 
-See [examples/homelab](https://github.com/evan-hines-js/lattice/tree/main/examples/homelab)
-in the Lattice repo for Proxmox setup, InfraProvider configuration, network
-layout, and IP allocation.
+- Proxmox server with a VM template (see [examples/homelab](https://github.com/evan-hines-js/lattice/tree/main/examples/homelab))
+- PiHole running (docker-compose in the Lattice repo)
+- A GitHub PAT with repo read access (for Flux)
 
 ## Setup
 
 ```bash
-# Publish the flux-bootstrap chart (one time)
-helm package charts/flux-bootstrap
-helm push flux-bootstrap-0.1.0.tgz oci://ghcr.io/evan-hines-js/charts
-
-# Bootstrap the edge cluster — installs Lattice + Flux + flux-bootstrap
+# 1. Bootstrap
 lattice install -f clusters/edge/cluster.yaml
 
-# Seed git credentials so Flux can pull from this (private) repo.
-# The flux-bootstrap LatticePackage injects these into the Flux
-# GitRepository via a $secret directive and ESO.
-# Use a GitHub PAT with repo read access.
+# 2. Seed two secrets (one time)
 kubectl --kubeconfig <edge-kubeconfig> create secret generic flux-git-credentials \
   -n lattice-secrets \
   --from-literal=username=git \
-  --from-literal=password=ghp_YOUR_TOKEN_HERE
+  --from-literal=password=ghp_YOUR_TOKEN
 kubectl --kubeconfig <edge-kubeconfig> label secret flux-git-credentials \
   -n lattice-secrets lattice.dev/secret-source=true
 
-# Seed PiHole credentials so external-dns can manage DNS records.
-# Use the double-SHA256 hash of your PiHole WEBPASSWORD
-# (check: docker exec lattice-pihole cat /etc/pihole/setupVars.conf | grep WEBPASSWORD)
 kubectl --kubeconfig <edge-kubeconfig> create secret generic pihole-credentials \
   -n lattice-secrets \
-  --from-literal=EXTERNAL_DNS_PIHOLE_PASSWORD='your-pihole-webpassword-hash'
+  --from-literal=EXTERNAL_DNS_PIHOLE_PASSWORD='YOUR_PIHOLE_WEBPASSWORD_HASH'
 kubectl --kubeconfig <edge-kubeconfig> label secret pihole-credentials \
   -n lattice-secrets lattice.dev/secret-source=true
 ```
 
-The package controller installs Flux (no auth needed), then installs
-flux-bootstrap which creates an ExternalSecret for the git credentials.
-Once the secret is seeded, ESO syncs it and Flux connects to this repo.
-Everything after is git-driven:
-- Edge Flux reads `clusters/edge/` → self-manages edge + provisions backend
-- Lattice distributes Flux + flux-bootstrap LatticePackages to backend
-- Backend Flux reads `clusters/backend/` → deploys media services
+Done. Flux takes over from here:
+1. Edge cluster reads `clusters/edge/` — deploys HAProxy, provisions backend
+2. Lattice distributes Flux to the backend automatically
+3. Backend cluster reads `clusters/backend/` — deploys media services
+4. External-dns creates PiHole records for every advertised route
+5. HAProxy discovers routes via heartbeats and updates its config live
 
-No manual per-cluster bootstrap needed — `flux-bootstrap` LatticePackage
-uses `${cluster.name}` to point each cluster's Flux at its own directory.
+## Adding a service
+
+```yaml
+# clusters/backend/media/my-app.yaml
+apiVersion: lattice.dev/v1alpha1
+kind: LatticeService
+metadata:
+  name: my-app
+  namespace: media
+spec:
+  workload:
+    containers:
+      main:
+        image: my-app:latest
+        resources:
+          limits:
+            cpu: 500m
+            memory: 256Mi
+    service:
+      ports:
+        http:
+          port: 8080
+  ingress:
+    routes:
+      public:
+        hosts:
+          - my-app.home.arpa
+```
+
+Add it to the kustomization, commit, push. Flux deploys it, external-dns creates the DNS record, HAProxy picks up the route. Access it at `https://my-app.home.arpa`.
+
+## Adding a cluster
+
+Add a `LatticeCluster` in the parent's directory and a `clusters/{name}/` directory. Lattice provisions it, distributes Flux, and the new cluster self-bootstraps from git.
 
 ## Structure
 
 ```
-charts/
-└── flux-bootstrap/          Helm chart: GitRepository + Kustomization per cluster
-
-base/
+base/                            Shared across all clusters
+├── dns.yaml                       PiHole DNSProvider (home.arpa zone)
+├── trust-policy.yaml              Image signature verification
 └── packages/
-    ├── flux.yaml            LatticePackage: Flux on every cluster
-    └── flux-bootstrap.yaml  LatticePackage: per-cluster Flux → git binding
+    ├── flux.yaml                  Flux on every cluster
+    └── flux-bootstrap.yaml        Per-cluster git binding
 
 clusters/
-├── edge/                    Edge cluster (parent)
-│   ├── cluster.yaml            LatticeCluster definition (used by lattice install)
-│   ├── backend-cluster.yaml    LatticeCluster: provisions backend
-│   └── edge-services/          HAProxy + route-adapter
-└── backend/                 Backend cluster (child)
-    └── media/                  Jellyfin, Sonarr, NZBGet
+├── edge/                        Edge cluster (parent)
+│   ├── cluster.yaml               Lattice install target
+│   ├── backend-cluster.yaml       Provisions the backend
+│   └── edge-services/             HAProxy + route-adapter
+└── backend/                     Backend cluster (child)
+    └── media/                     Jellyfin, Sonarr, NZBGet
 ```
-
-## Adding a service
-
-Create a YAML in `clusters/backend/media/`, add it to the kustomization,
-commit, push. Flux picks it up within 10 minutes.
-
-## Adding a cluster
-
-Create a `clusters/{name}/` directory with a kustomization, add a
-LatticeCluster in the parent's directory. Lattice provisions it,
-distributes Flux + flux-bootstrap, the new cluster's Flux reads
-`clusters/{name}/` from git automatically.
