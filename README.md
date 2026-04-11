@@ -40,7 +40,8 @@ Edge Cluster (parent)              Backend Cluster (child)
 # 1. Bootstrap
 lattice install -f clusters/edge/cluster.yaml
 
-# 2. Seed two secrets (one time)
+# 2. Seed secrets (one time)
+#    Flux git credentials (edge cluster)
 kubectl --kubeconfig <edge-kubeconfig> create secret generic flux-git-credentials \
   -n lattice-secrets \
   --from-literal=username=git \
@@ -48,13 +49,14 @@ kubectl --kubeconfig <edge-kubeconfig> create secret generic flux-git-credential
 kubectl --kubeconfig <edge-kubeconfig> label secret flux-git-credentials \
   -n lattice-secrets lattice.dev/secret-source=true
 
+#    PiHole credentials for external-dns (edge cluster)
 kubectl --kubeconfig <edge-kubeconfig> create secret generic pihole-credentials \
   -n lattice-secrets \
   --from-literal=EXTERNAL_DNS_PIHOLE_PASSWORD='YOUR_PIHOLE_WEBPASSWORD_HASH'
 kubectl --kubeconfig <edge-kubeconfig> label secret pihole-credentials \
   -n lattice-secrets lattice.dev/secret-source=true
 
-# 3. Seed VPN credentials for NZBGet's WireGuard sidecar (on the backend cluster)
+#    WireGuard VPN credentials for NZBGet sidecar (backend cluster)
 kubectl --kubeconfig <backend-kubeconfig> create secret generic vpn-credentials \
   -n lattice-secrets \
   --from-literal=private_key='YOUR_WG_PRIVATE_KEY' \
