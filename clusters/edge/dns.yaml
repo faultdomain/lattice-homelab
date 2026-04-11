@@ -1,11 +1,11 @@
-# PiHole DNS provider for the home.arpa zone.
+# PiHole DNS provider for the home.internal zone.
 #
 # PiHole runs on the homelab server (docker-compose) and serves as the
-# authoritative DNS for home.arpa. External-dns watches Gateway API
+# authoritative DNS for home.internal. External-dns watches Gateway API
 # HTTPRoutes and creates A records in PiHole for advertised services.
 #
 # CoreDNS forwarding is configured automatically by the operator —
-# queries for home.arpa are forwarded to PiHole's DNS port.
+# queries for home.internal are forwarded to PiHole's DNS port.
 #
 # The PiHole password secret must exist in lattice-secrets:
 #
@@ -21,7 +21,7 @@ metadata:
   namespace: lattice-system
 spec:
   type: pihole
-  zone: home.arpa
+  zone: home.internal
   resolver: "10.0.0.131:5353"
   credentials:
     id: pihole-credentials

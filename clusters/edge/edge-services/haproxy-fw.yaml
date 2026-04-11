@@ -114,8 +114,8 @@ spec:
   ingress:
     routes:
       jellyfin:
-        hosts: [jellyfin.home.arpa]
+        hosts: [jellyfin.home.internal]
       sonarr:
-        hosts: [sonarr.home.arpa]
+        hosts: [sonarr.home.internal]
       nzbget:
-        hosts: [nzbget.home.arpa]
+        hosts: [nzbget.home.internal]

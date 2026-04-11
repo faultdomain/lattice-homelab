@@ -15,9 +15,9 @@ Internet
   │
   ▼
 Edge Cluster (parent)              Backend Cluster (child)
-├── HAProxy firewall ──────────────├── Jellyfin        (jellyfin.home.arpa)
-├── route-adapter (auto-config)    ├── Sonarr           (sonarr.home.arpa)
-├── external-dns → PiHole          ├── NZBGet            (nzbget.home.arpa)
+├── HAProxy firewall ──────────────├── Jellyfin        (jellyfin.home.internal)
+├── route-adapter (auto-config)    ├── Sonarr           (sonarr.home.internal)
+├── external-dns → PiHole          ├── NZBGet            (nzbget.home.internal)
 └── provisions backend cluster     └── self-managing after pivot
 ```
 
@@ -109,10 +109,10 @@ Then add the hostname to HAProxy's ingress in `clusters/edge/edge-services/hapro
     routes:
       # ... existing routes ...
       my-app:
-        hosts: [my-app.home.arpa]
+        hosts: [my-app.home.internal]
 ```
 
-Add both to their kustomizations, commit, push. Flux deploys the service, HAProxy discovers it via route propagation, external-dns creates the PiHole record from the edge HTTPRoute. Access it at `http://my-app.home.arpa`.
+Add both to their kustomizations, commit, push. Flux deploys the service, HAProxy discovers it via route propagation, external-dns creates the PiHole record from the edge HTTPRoute. Access it at `http://my-app.home.internal`.
 
 ## Adding a cluster
 
@@ -122,7 +122,7 @@ Add a `LatticeCluster` in the parent's directory and a `clusters/{name}/` direct
 
 ```
 base/                            Shared across all clusters
-├── dns.yaml                       PiHole DNSProvider (home.arpa zone)
+├── dns.yaml                       PiHole DNSProvider (home.internal zone)
 ├── trust-policy.yaml              Image signature verification
 └── packages/
     ├── flux.yaml                  Flux on every cluster
