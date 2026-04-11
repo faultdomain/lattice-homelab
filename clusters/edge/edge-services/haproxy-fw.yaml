@@ -113,8 +113,9 @@ spec:
   automountServiceAccountToken: true
   ingress:
     routes:
-      http:
-        kind: HTTPRoute
-        port: http
-        hosts:
-          - "*.home.arpa"
+      jellyfin:
+        hosts: [jellyfin.home.arpa]
+      sonarr:
+        hosts: [sonarr.home.arpa]
+      nzbget:
+        hosts: [nzbget.home.arpa]

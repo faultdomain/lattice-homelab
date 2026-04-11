@@ -4,4 +4,5 @@ resources:
   - ../../base/
   - cluster.yaml
   - backend-cluster.yaml
+  - dns.yaml
   - edge-services/

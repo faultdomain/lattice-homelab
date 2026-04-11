@@ -87,13 +87,9 @@ spec:
         direction: inbound
   replicas: 1
   ingress:
-    gatewayClass: istio
     routes:
       public:
-        hosts:
-          - jellyfin.home.arpa
+        hosts: [jellyfin.home.arpa]
+        externalGateway: false
         advertise:
           allowedServices: ["*"]
-        tls:
-          issuerRef:
-            name: homelab-selfsigned

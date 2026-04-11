@@ -205,13 +205,9 @@ spec:
           memory: 256Mi
   replicas: 1
   ingress:
-    gatewayClass: istio
     routes:
       public:
-        hosts:
-          - nzbget.home.arpa
+        hosts: [nzbget.home.arpa]
+        externalGateway: false
         advertise:
           allowedServices: ["*"]
-        tls:
-          issuerRef:
-            name: homelab-selfsigned

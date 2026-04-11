@@ -67,6 +67,9 @@ spec:
     service:
       type: LoadBalancer
 ---
+# Bootstrap copies of the Flux LatticePackages. These are only used during
+# `lattice install` — Flux can't install itself from git. Once running,
+# Flux reads base/packages/ and manages these going forward.
 apiVersion: lattice.dev/v1alpha1
 kind: LatticePackage
 metadata:

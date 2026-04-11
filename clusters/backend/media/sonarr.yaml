@@ -96,13 +96,9 @@ spec:
         direction: outbound
   replicas: 1
   ingress:
-    gatewayClass: istio
     routes:
       public:
-        hosts:
-          - sonarr.home.arpa
+        hosts: [sonarr.home.arpa]
+        externalGateway: false
         advertise:
           allowedServices: ["*"]
-        tls:
-          issuerRef:
-            name: homelab-selfsigned
